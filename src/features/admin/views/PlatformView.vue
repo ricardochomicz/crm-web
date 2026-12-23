@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import PlatformTenantManagementDialog from '../components/PlatformTenantManagementDialog.vue'
 import AppShell from '@/components/layout/AppShell.vue'
 import AsyncNotice from '@/components/ui/AsyncNotice.vue'
 import ListFilters from '@/components/ui/ListFilters.vue'
@@ -10,6 +11,7 @@ import { adminApi, type PlatformTenant } from '../api'
 import type { Page } from '@/features/tenants/types'
 import { errorMessage } from '@/lib/feedback'
 
+const management = ref<InstanceType<typeof PlatformTenantManagementDialog>>()
 const result = ref<Page<PlatformTenant>>()
 const name = ref('')
 const status = ref('')
@@ -93,6 +95,7 @@ onMounted(() => void load())
               <th scope="col" class="px-6 py-4">Pessoas</th>
               <th scope="col" class="px-6 py-4">Plano</th>
               <th scope="col" class="px-6 py-4">Alterações</th>
+              <th scope="col" class="px-6 py-4">Ações</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-stone-100">
@@ -126,9 +129,10 @@ onMounted(() => void load())
                     : 'Bloqueadas'
                 }}
               </td>
+              <td class="px-6 py-4"><button type="button" class="rounded-lg border border-stone-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-stone-50" :disabled="loading" @click="management?.show(tenant)">Gerenciar empresa</button></td>
             </tr>
             <tr v-if="!result?.data?.length && !loading">
-              <td colspan="5" class="px-6 py-12 text-center text-slate-500">
+              <td colspan="6" class="px-6 py-12 text-center text-slate-500">
                 Nenhuma empresa encontrada com estes filtros.
               </td>
             </tr>
@@ -141,9 +145,11 @@ onMounted(() => void load())
         :page="result.current_page"
         :last-page="result.last_page"
         :total="result.total"
+        :per-page="20"
         :busy="loading"
         @change="load"
       />
     </template>
+    <PlatformTenantManagementDialog ref="management" @updated="load(result?.current_page ?? 1)" />
   </AppShell>
 </template>
